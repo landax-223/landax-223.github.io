@@ -46,6 +46,7 @@ nav { gap: clamp(18px,3vw,42px) }
 .lang:hover { text-decoration: underline; text-underline-offset: 5px }
 .hero { display: grid; grid-template-columns: 1fr 1.03fr; align-items: center; gap: 4.5%; padding: clamp(56px,6.3vw,95px) 0 clamp(58px,6.1vw,92px) }
 .kicker { color: var(--accent); gap: 11px; letter-spacing: .105em }
+.affiliation { margin: -10px 0 20px; font-size: clamp(17px,1.5vw,20px); font-weight: 500; color: var(--ink); line-height: 1.45 }
 .kicker::before { content: ""; flex: 0 0 22px; height: 2px; background: currentColor }
 h1 { margin: 10px 0 22px; font-size: clamp(72px,8.15vw,115px); letter-spacing: -.062em; line-height: 1.08 }
 .intro { font-size: clamp(18px,1.5vw,21px); line-height: 1.57; color: var(--muted); max-width: 27em; text-wrap: pretty }
@@ -146,6 +147,7 @@ html[lang="zh-CN"] .small { font-family: var(--sans); letter-spacing: .11em }
     <div>
       <p class="kicker small"><span class="en">Finance &amp; machine learning</span><span class="zh">金融与机器学习</span></p>
       <h1 id="name">xinfeilan</h1>
+      <p class="affiliation"><span class="en">Harbin Engineering University</span><span class="zh">哈尔滨工程大学</span></p>
       <p class="intro en">I study what a company’s annual report can tell us about its future cash flow and how reliable those forecasts are when business conditions change.</p>
       <p class="intro zh">我研究如何用企业年报预测未来的经营现金流，以及当企业面临新的经营环境时，这些预测有多可靠。</p>
       <div class="contact">
