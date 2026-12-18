@@ -4,260 +4,415 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>xinfeilan · Financial forecasting and machine learning</title>
-<meta name="description" content="xinfeilan studies whether annual reports improve cash flow forecasts and how models generalize to new combinations of operating conditions.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect fill='%23173539' width='40' height='40' rx='9'/%3E%3Cpath d='M5 28 L17 17 L33 27 M17 17 L33 17 M17 17 L33 6' fill='none' stroke='%23fffcf5' stroke-width='2.5'/%3E%3Ccircle cx='17' cy='17' r='4' fill='%23f08150'/%3E%3C/svg%3E">
+<title>xinfeilan | Financial Machine Learning</title>
+<meta name="description" content="Research by xinfeilan on large language models for corporate fundamental analysis, compositional generalization and uncertainty in financial forecasts.">
+<link rel="canonical" href="https://landax-223.github.io/">
+<link rel="alternate" hreflang="zh-CN" href="https://landax-223.github.io/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://landax-223.github.io/?lang=en">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:title" content="xinfeilan | Financial Machine Learning">
+<meta property="og:description" content="Language models for fundamental analysis and generalization in financial forecasting.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://landax-223.github.io/assets/surface.webp">
+<meta property="og:url" content="https://landax-223.github.io/">
 <script>
-  if (new URLSearchParams(location.search).get('lang') === 'zh') {
+  const params = new URLSearchParams(location.search)
+  const chinese = params.has('lang') ? params.get('lang') === 'zh' : navigator.language.toLowerCase().startsWith('zh')
+  if (chinese) {
     document.documentElement.lang = 'zh-CN'
-    document.title = 'xinfeilan · 财务预测与机器学习'
+    document.title = 'xinfeilan | 金融机器学习与企业基本面预测'
   }
 </script>
 <style>
+@font-face{font-family:Inter;src:url("assets/sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Source;src:url("assets/serif.woff2") format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Source;src:url("assets/italic.woff2") format("woff2");font-style:italic;font-weight:200 900;font-display:swap}
 :root {
-  --paper: #fbfaf6;
-  --ink: #162f34;
-  --muted: #42595c;
-  --rule: #ced6cf;
-  --accent: #ad4723;
-  --serif: Georgia, "Times New Roman", "Songti SC", SimSun, serif;
-  --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --bg:#fff; --ink:#101e38; --muted:#475772; --line:#d8e0ed; --light:#f6f9fe; --accent:#234fc4;
+  --text: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --display: Source, Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+  scroll-behavior:smooth; scroll-padding-top:85px; color:var(--ink); background:var(--bg);
+  font:16px/1.65 var(--text); -webkit-font-smoothing:antialiased;
 }
-* { box-sizing: border-box }
-html { scroll-behavior: smooth; scroll-padding-top: 26px }
-html[lang="en"] .zh, html[lang="zh-CN"] .en { display: none !important }
-body { margin: 0; color: var(--ink); background: var(--paper); font: 17px/1.65 var(--sans); -webkit-font-smoothing: antialiased }
-::selection { background: #f8d8bd; color: var(--ink) }
-a { color: inherit; text-decoration: none }
-a:hover, summary:hover { color: var(--accent) }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px }
-h1, h2, h3, p, figure { margin: 0 }
-h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.12; text-wrap: balance }
-.shell { width: min(1140px,88%); margin: 0 auto }
-header, nav, .brand, .out, .lang, .contact a, .kicker, summary, footer, .top { display: flex; align-items: center }
-header, footer { justify-content: space-between; border-bottom: 1px solid var(--rule) }
-header { height: 86px; font-size: 15px; font-weight: 500 }
-.brand { gap: 14px }
-.small { font: 600 12px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase }
-nav { gap: clamp(18px,3vw,42px) }
-.out { gap: 6px }
-.lang { border-left: 1px solid var(--rule); padding-left: clamp(18px,3vw,42px); gap: 9px; font-size: 14px }
-.lang:hover { text-decoration: underline; text-underline-offset: 5px }
-.hero { display: grid; grid-template-columns: 1fr 1.03fr; align-items: center; gap: 4.5%; padding: clamp(56px,6.3vw,95px) 0 clamp(58px,6.1vw,92px) }
-.kicker { color: var(--accent); gap: 11px; letter-spacing: .105em }
-.affiliation { margin: -10px 0 20px; font-size: clamp(17px,1.5vw,20px); font-weight: 500; color: var(--ink); line-height: 1.45 }
-.kicker::before { content: ""; flex: 0 0 22px; height: 2px; background: currentColor }
-h1 { margin: 10px 0 22px; font-size: clamp(72px,8.15vw,115px); letter-spacing: -.062em; line-height: 1.08 }
-.intro { font-size: clamp(18px,1.5vw,21px); line-height: 1.57; color: var(--muted); max-width: 27em; text-wrap: pretty }
-.contact { margin-top: 25px; display: flex; flex-wrap: wrap; gap: 10px 25px; font-size: 16px; font-weight: 500 }
-.contact a { gap: 9px; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: #91a4a2; text-underline-offset: 5px; overflow-wrap: anywhere; min-width: 0 }
-.contact svg { flex: none }
-figure { width: 100%; min-width: 0 }
-figure > svg { width: 100%; height: auto; display: block; overflow: visible }
-figure text { font: 14px var(--mono); letter-spacing: .04em; fill: #4e6465 }
-figcaption { margin-top: 3px; text-align: center; color: #52686a; font: 13px/1.55 var(--sans) }
-.section-title { display: flex; align-items: center; gap: 27px; margin-bottom: 38px }
-.section-title::after { content: ""; height: 1px; background: var(--rule); flex: 1 }
-h2 { font-size: clamp(32px,3.1vw,43px); letter-spacing: -.035em }
-.areas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 }
-article { padding: 0 clamp(24px,4.2vw,62px) 0 0 }
-article + article { padding: 0 0 0 clamp(24px,4.2vw,62px); border-left: 1px solid var(--rule) }
-.index { display: flex; align-items: center; gap: 13px; color: var(--accent); margin-bottom: 13px }
-.index svg { height: 26px; width: 32px }
-h3 { font-size: clamp(26px,2.3vw,33px); letter-spacing: -.027em; line-height: 1.22 }
-article p { margin-top: 14px; color: var(--muted); text-wrap: pretty }
-details { margin-top: 18px }
-summary { color: #8e3f24; cursor: pointer; font-size: 15px; font-weight: 600; width: fit-content; gap: 9px; list-style: none; padding: 5px 0 }
-summary::-webkit-details-marker { display: none }
-summary::after { content: "+"; font: 20px/1 var(--mono) }
-details[open] summary::after { content: "−" }
-details p { padding-left: 17px; margin-top: 9px; font-size: 16px; border-left: 2px solid #cb805b }
-footer { border-top: 1px solid var(--rule); border-bottom: 0; margin-top: clamp(56px,6vw,96px); padding: 24px 0 30px; font-size: 14px; color: var(--muted) }
-.top { gap: 8px }
-:lang(zh-CN) .intro, :lang(zh-CN) article p { line-height: 1.85 }
-html[lang="zh-CN"] h2, html[lang="zh-CN"] h3 { font-family: var(--sans); font-weight: 600; letter-spacing: .01em; line-height: 1.42 }
-html[lang="zh-CN"] h3 { font-size: clamp(23px,2vw,29px) }
-html[lang="zh-CN"] .small { font-family: var(--sans); letter-spacing: .11em }
-@media (max-width: 880px) {
-  .hero { gap: 3%; grid-template-columns: 1fr 1fr }
-  .small { font-size: 11px }
-  .shell { width: 90% }
-  .intro { font-size: 17px }
-  article p { font-size: 16px }
-  figure text { font-size: 17px }
+*{box-sizing:border-box}
+html[lang=en] .cn, html[lang=zh-CN] .en {display:none!important}
+body,h1,h2,h3,p,figure {margin:0}
+h1,h2,h3 {line-height:1.12;font-family:var(--display);font-weight:510;letter-spacing:-.035em;text-wrap:balance}
+p {text-wrap:pretty}
+button,summary,a {color:inherit;cursor:pointer;transition:color .18s,background-color .18s}
+button {font:inherit; background:transparent; padding:0;border:0}
+a {text-decoration:none}
+a:hover,summary:hover,button:hover {color:var(--accent)}
+:focus-visible {outline:2px solid #154ac4;outline-offset:5px}
+::selection {background:#d7e5ff;color:#071f59}
+.wrap {width:min(1152px,87%);margin:auto}
+header{position:sticky;top:0;z-index:10;border-bottom:1px solid #d8e0edb0;background:rgba(255,255,255,.96);backdrop-filter:blur(14px)}
+.bar,.brand,nav,.language,.links,.links a,.email,.label,.links button,summary,footer .wrap,footer a,.sectionHead {display:flex; align-items:center}
+.bar {justify-content:space-between;height:74px}
+.brand {gap:11px;font:570 29px/1 var(--display);letter-spacing:-.047em}
+.brand svg {width:40px;height:36px}
+nav {gap:35px;font-size:14px;font-weight:500;color:#394762}
+nav a {position:relative;line-height:2}
+nav a[aria-current=true]{color:var(--accent)}
+nav a[aria-current=true]::after {position:absolute;bottom:-5px;left:0;right:0;height:2px;content:"";background:currentColor}
+.language {gap:7px;padding-left:28px;border-left:1px solid var(--line);color:var(--ink);height:20px}
+.language span {font-weight:540}
+.lead {background:linear-gradient(106deg,#fff 3%,#f7faff 52%,#f1f6ff 100%);border-bottom:1px solid var(--line); overflow:hidden}
+.lead .wrap {position:relative;padding:clamp(52px,4.7vw,75px) 0 clamp(50px,4.5vw,72px)}
+.vista {position:absolute;right:-6.2%;top:50%;transform:translateY(-49%);width:57%;pointer-events:none;mix-blend-mode:multiply}
+.vista img {width:100%;height:auto;display:block}
+.content {position:relative;z-index:1;width:53%}
+.label {font-size:11.5px;line-height:1.4;text-transform:uppercase;letter-spacing:.145em;color:var(--accent);font-weight:660;gap:12px}
+.lead .label::before{content:"";width:27px;height:2px;background:currentColor}
+h1 {font-size:clamp(48px,5.12vw,72px);font-weight:485;letter-spacing:-.05em;line-height:1.025;margin:20px 0 22px}
+h1 em {color:var(--accent);font-weight:460;letter-spacing:-.04em}
+.intro {font-size:clamp(16px,1.23vw,18px);line-height:1.69;letter-spacing:-.009em;color:var(--muted);max-width:92%}
+.links {gap:22px;margin-top:26px;flex-wrap:wrap;font-size:14px;font-weight:530;color:#20375e}
+.email {gap:6px}
+.links a {gap:9px}
+.links a:hover {text-decoration:underline;text-underline-offset:4px}
+.links button {width:28px;height:28px;color:#56677f;justify-content:center;border-radius:5px;position:relative}
+.links button:hover {background:#dfeafd;color:var(--accent)}
+.links button span {font-size:12px;position:absolute;top:107%;white-space:nowrap;color:var(--accent)}
+.links .gh {border-left:1px solid #c4d1e1;padding-left:22px;height:20px}
+.gh .arr {margin-left:-5px}
+#research {padding-top:47px;padding-bottom:59px}
+.sectionHead {gap:26px;margin-bottom:32px}
+.sectionHead::after {content:"";height:1px;flex:1;background:var(--line)}
+h2 {font-size:clamp(32px,2.9vw,42px)}
+.columns {display:grid;grid-template-columns:1fr 1fr}
+article {--theme:#1e51c9;--wash:#f2f6fe;min-width:0;padding-right:clamp(26px,3.45vw,54px)}
+article+article {--theme:#08766f;--wash:#f0f8f7;border-left:1px solid var(--line);padding:0 0 0 clamp(26px,3.45vw,54px)}
+article .label {color:var(--theme);letter-spacing:.115em}
+.label b {font:500 16px/1.3 var(--display);font-variant-numeric:lining-nums;letter-spacing:.01em}
+.label b:after {display:inline-block;content:"";margin:0 2px 0 14px;height:1px;background:currentColor;opacity:.65;width:25px;vertical-align:middle}
+h3 {margin:13px 0 14px;font-size:clamp(27px,2.35vw,34px);line-height:1.17;letter-spacing:-.023em}
+article p, .eval p {font-size:16px;color:var(--muted);line-height:1.72;letter-spacing:-.006em}
+.diagram {margin:23px 0 12px;background:var(--wash);border-radius:9px;overflow:hidden}
+.diagram svg {width:100%;display:block;color:var(--theme);font:500 14px var(--text)}
+.diagram text {fill:var(--ink);text-anchor:middle}
+.diagram .hint {fill:var(--theme);font-size:13px;font-weight:600}
+.diagram .caption {font-weight:590;font-size:15px}
+summary{width:max-content;list-style:none;color:var(--theme);font-size:14px;font-weight:580;gap:9px;padding:8px 0}
+summary::-webkit-details-marker {display:none}
+summary svg {transition:transform .18s}
+details[open] summary svg {transform:rotate(180deg)}
+details p {font-size:15px;padding:8px 0 0}
+details p strong,.eval strong {color:var(--ink);font-weight:590}
+.eval {background:#f6f8fc;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:54px 0 44px}
+.eval .sectionHead{margin-bottom:18px}
+.metric {display:grid;grid-template-columns:29% 1fr;gap:4%;align-items:baseline;padding:20px 0}
+.metric+.metric {border-top:1px solid var(--line)}
+.metric dt {font:510 clamp(21px,1.79vw,26px)/1.32 var(--display);letter-spacing:-.02em; color:var(--ink)}
+.metric dd,dl {margin:0}
+.metric dd {max-width:70ch}
+footer .wrap {justify-content:space-between;padding:30px 0 36px;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+footer a {gap:7px}
+footer .sign{color:var(--ink);font:540 22px/1.2 var(--display); letter-spacing:-.04em}
+html[lang=zh-CN] :is(h1,h2,h3,.metric dt){font-family:var(--text);font-weight:600;letter-spacing:.01em}
+html[lang=zh-CN] h1 {font-size:clamp(46px,4.35vw,63px);line-height:1.2;margin:23px 0 19px}
+html[lang=zh-CN] h2 {font-size:clamp(26px,2.15vw,32px)}
+html[lang=zh-CN] h3 {font-size:clamp(21px,1.85vw,27px);line-height:1.45}
+html[lang=zh-CN] p:not(.label) {line-height:1.92;letter-spacing:.012em}
+html[lang=zh-CN] .metric dt {font-size:20px}
+html[lang=zh-CN] .label {font-size:13px;letter-spacing:.085em}
+@media (min-width:761px) {
+  .columns {grid-template-rows:repeat(5,auto)}
+  @supports (grid-template-rows:subgrid) {
+    article {display:grid;grid-row:span 5;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+    article h3{align-self:start}
+  }
+  html[lang=zh-CN] .vista {width:51%;right:-3%;transform:translateY(-51%)}
 }
-@media (max-width: 735px) {
-  .shell { width: min(88%,560px) }
-  header { height: 68px; font-size: 14px }
-  .brand span, .lang svg { display: none }
-  .brand svg { width: 37px }
-  .hero, .areas { display: block }
-  .hero { padding: 50px 0 44px }
-  h1 { font-size: clamp(62px,17vw,86px); margin: 10px 0 17px }
-  .intro { font-size: 18px; max-width: none }
-  figure { margin: 32px auto 0; max-width: 470px }
-  figure text { font-size: 17px; letter-spacing: 0 }
-  figcaption { font-size: 12px }
-  .section-title { margin-bottom: 27px; gap: 18px }
-  article { padding: 0 }
-  article + article { border-left: 0; border-top: 1px solid var(--rule); margin-top: 32px; padding: 32px 0 0 }
-  .index { margin-bottom: 10px }
-  article p { margin-top: 12px; font-size: 17px }
-  details { margin-top: 13px }
-  footer { margin-top: 44px }
+@media (max-width:1000px) {
+  .wrap{width:90%}
+  .lead .wrap{padding:45px 0}
+  .vista{width:55%;right:-5%}
+  .content{width:55%}
+  h1{font-size:5.18vw}
+  .links, .links .gh {gap:11px}
+  .links .gh{padding-left:15px}
+  .columns .diagram svg {font-size:16px}
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
-@media print {
-  .shell { width: 100% }
-  body { background: white; font-size: 11pt }
-  .hero { padding: 30px 0 }
-  nav, .top, summary { display: none }
-  details > p { display: block }
-  article { break-inside: avoid }
+@media (max-width:760px) {
+  :root{scroll-padding-top:74px}
+  .wrap{width:89%;max-width:580px}
+  .bar {height:64px}
+  .brand{gap:8px;font-size:25px}
+  .brand svg{width:31px}
+  nav {gap:22px;font-size:13px}
+  .language {padding-left:19px}
+  nav a:first-child {display:none}
+  .lead .wrap{padding:40px 0 19px;display:flex;flex-direction:column}
+  .content {width:100%}
+  .vista{position:static;transform:none;width:95%;max-width:410px;margin:10px auto 0}
+  h1 {font-size:clamp(36px,9.25vw,55px);margin:16px 0}
+  html[lang=zh-CN] h1{font-size:clamp(34px,8.6vw,48px);margin:16px 0}
+  .intro {max-width:100%}
+  .links{font-size:13px;gap:16px;margin-top:19px}
+  .links a {gap:7px}
+  .links .gh{padding-left:16px;gap:7px}
+  .columns {display:block}
+  article{padding:0}
+  article+article {padding:30px 0 0;margin-top:27px;border:0;border-top:1px solid var(--line)}
+  #research {padding:36px 0 34px}
+  .sectionHead {margin-bottom:22px;gap:18px}
+  .diagram {margin-top:18px}
+  .diagram .hint {font-size:15px}
+  .diagram .caption {font-size:16px}
+  .eval {padding:34px 0 18px}
+  .metric{display:block;padding:19px 0}
+  .metric dd{margin-top:7px}
+  .eval .sectionHead{margin-bottom:5px}
+  footer .wrap{padding:24px 0;font-size:13px}
+}
+@media (max-width:510px) {
+  .brand {font-size:23px;gap:6px}
+  .brand svg {width:27px}
+  nav {gap:14px;font-size:12.5px}
+  .language{padding-left:13px}
+  .language svg,.gh .arr {display:none}
+  .label {font-size:10.5px}
+  h3 {font-size:26px}
+  .links{gap:10px}
+  .links .gh{padding-left:11px}
+  footer .sign{display:none}
+}
+@media (max-width:370px){
+  nav a[href="#evaluation"]{display:none}
+  h1{font-size:9.25vw}
+  .links .gh{border:0;padding:0}
+  .links,.links a{gap:7px;font-size:12px}
+  .email{gap:0}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+@media print{
+  header{position:static}
+  nav,.links button,summary,footer{display:none}
+  .wrap{width:95%}
+  body {zoom:.75}
+  details::details-content{content-visibility:visible}
+  article,.metric{break-inside:avoid}
 }
 </style>
 </head>
 <body id="top">
-<div class="shell">
 <header>
-  <a class="brand" href="#top" aria-label="xinfeilan">
-    <svg aria-hidden="true" width="44" height="38" viewBox="0 0 44 38" fill="none">
-      <g stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
-        <path d="M3 29 16 18C23 11 32 11 40 4M16 18H40M16 18C24 24 32 24 40 32"/>
-        <path d="M3 19 11 11M3 9 8 4"/>
-      </g>
-      <circle cx="16" cy="18" r="4.5" fill="#c45a2e" stroke="#fbfaf6" stroke-width="1.6"/>
-    </svg>
-    <span class="small en">Research profile</span><span class="small zh">个人学术主页</span>
-  </a>
-  <nav>
-    <a href="#research"><span class="en">Research</span><span class="zh">研究方向</span></a>
-    <a href="https://github.com/landax-223" class="out">GitHub
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3H13V12"/></svg>
-    </a>
-    <a class="lang" href="?lang=zh" hreflang="zh-CN" id="switch">
-      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="10" cy="10" r="8.45"/><ellipse cx="10" cy="10" rx="3.75" ry="8.45"/><path d="M2 10H18"/></svg>
-      <span class="en" lang="zh-CN">中文</span><span class="zh" lang="en">English</span>
-    </a>
-  </nav>
+  <div class="bar wrap">
+    <a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 38" fill="none" aria-hidden="true"><g stroke="#234fc4" stroke-width="3.2" stroke-linecap="round"><path d="M3 19C12 19 12 6 21 6S30 19 41 19"/><path d="M3 25C13 25 13 13 21 13S29 25 41 25"/><path d="M3 31C13 31 15 20 21 20S29 31 41 31"/></g></svg>xinfeilan</a>
+    <nav>
+      <a href="#overview" aria-current="true"><span class="en">Overview</span><span class="cn">简介</span></a>
+      <a href="#research"><span class="en">Research</span><span class="cn">研究方向</span></a>
+      <a href="#evaluation"><span class="en">Evaluation</span><span class="cn">评估方法</span></a>
+      <a class="language" href="?lang=zh" hreflang="zh-CN">
+        <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.4" aria-hidden="true"><circle r="8.3" cx="10" cy="10"/><ellipse rx="3.8" ry="8.3" cx="10" cy="10"/><path d="M2 10H18"/></svg>
+        <span class="en" lang="zh-CN">中文</span><span class="cn" lang="en">English</span>
+      </a>
+    </nav>
+  </div>
 </header>
 <main>
-  <section class="hero" aria-labelledby="name">
-    <div>
-      <p class="kicker small"><span class="en">Finance &amp; machine learning</span><span class="zh">金融与机器学习</span></p>
-      <h1 id="name">xinfeilan</h1>
-      <p class="affiliation"><span class="en">Harbin Engineering University</span><span class="zh">哈尔滨工程大学</span></p>
-      <p class="intro en">I study what a company’s annual report can tell us about its future cash flow and how reliable those forecasts are when business conditions change.</p>
-      <p class="intro zh">我研究如何用企业年报预测未来的经营现金流，以及当企业面临新的经营环境时，这些预测有多可靠。</p>
-      <div class="contact">
-        <a href="mailto:lxfphd@hrbeu.edu.cn">
-          <svg width="19" height="19" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="13" rx="2"/><path d="m2 5 8 6 8-6"/></svg>
-          lxfphd@hrbeu.edu.cn
-        </a>
+  <section class="lead" id="overview" aria-labelledby="title">
+    <div class="wrap">
+      <div class="content">
+        <p class="label"><span class="en">Financial machine learning</span><span class="cn">金融机器学习</span></p>
+        <h1 id="title"><span class="en">Forecasting corporate<br><em>fundamentals</em></span><span class="cn">企业基本面预测</span></h1>
+        <p class="intro en">I study how language models use annual reports to forecast cash flow and how well financial models generalize to new combinations of business conditions.</p>
+        <p class="intro cn">我研究如何用大语言模型从年报中提取预测现金流的线索，以及当多种经营变化同时发生时，模型能否准确预测企业的利润与现金流。</p>
+        <div class="links">
+          <div class="email">
+            <a href="mailto:lxfphd@hrbeu.edu.cn"><svg width="18" height="18" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="13" rx="2.2"/><path d="m2 5 8 6 8-6"/></svg>lxfphd@hrbeu.edu.cn</a>
+            <button id="copy" type="button" aria-label="Copy email address" title="Copy email address">
+              <svg width="16" height="16" fill="none" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="6" y="6" width="10.5" height="10.5" rx="1.9"/><path d="M3.5 12h-.3Q1.5 12 1.5 10.1V3.4Q1.5 1.5 3.4 1.5H10Q12 1.5 12 3.5"/></svg>
+              <span role="status"></span>
+            </button>
+          </div>
+          <a class="gh" href="https://github.com/landax-223">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.49C3.78 14.2 3.31 12.8 3.31 12.8c-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.88 2.32.67.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.13 0 0 .67-.21 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.43 1.11.16 1.93.08 2.13.51.56.82 1.28.82 2.15 0 3.08-1.88 3.75-3.66 3.95.29.25.54.73.54 1.48l-.01 2.18c0 .21.15.46.55.38A8 8 0 0 0 16 8a8 8 0 0 0-8-8Z"/></svg>GitHub
+            <svg class="arr" width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M4 3.5H12.5V12"/></svg>
+          </a>
+        </div>
       </div>
+      <div class="vista" aria-hidden="true"><img src="assets/surface.webp" fetchpriority="high" width="1773" height="1050" alt=""></div>
     </div>
-    <figure>
-      <svg viewBox="0 0 540 318" fill="none" aria-hidden="true">
-        <defs>
-          <pattern id="dots" x="12" y="5" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#829893" opacity=".48"/></pattern>
-          <linearGradient id="band" x1="0%" x2="100%"><stop stop-color="#adccc0" stop-opacity=".68"/><stop offset="1" stop-color="#d0e1d5" stop-opacity=".45"/></linearGradient>
-        </defs>
-        <rect x="10" y="34" width="516" height="236" fill="url(#dots)"/>
-        <g stroke="#b9c9c3" stroke-width="1">
-          <path d="M13 262H525M13 54H525" opacity=".65"/>
-          <path d="M240 34V270" stroke="#778b87" stroke-dasharray="4 5"/>
-          <path d="M378 44V271M516 44V271" stroke-dasharray="2 5"/>
-        </g>
-        <g text-anchor="middle">
-          <text class="en" x="116" y="22">Observed</text><text class="zh" x="116" y="22">历史观测</text>
-          <text class="en" x="378" y="22">Forecast</text><text class="zh" x="378" y="22">未来预测</text>
-          <text x="240" y="297">t</text><text x="378" y="297">t + 1</text><text x="516" y="297">t + 2</text>
-        </g>
-        <path d="M240 153C290 148 330 83 378 83S462 46 516 40V241C462 236 426 210 378 209S290 166 240 153Z" fill="url(#band)"/>
-        <g stroke="#3d756d" stroke-width="1.25" stroke-linecap="round" opacity=".78">
-          <path d="M240 153C290 148 330 83 378 83S462 46 516 40"/>
-          <path d="M240 153C290 149 330 88 378 88S462 52 516 45"/>
-          <path d="M240 153C290 150 330 92 378 91S462 56 516 51"/>
-          <path d="M240 153C290 150 330 96 378 96S462 62 516 57"/>
-          <path d="M240 153C290 151 330 101 378 101S462 68 516 63"/>
-          <path d="M240 153C290 152 330 105 378 105S462 73 516 70"/>
-          <path d="M240 153C290 153 330 110 378 109S462 80 516 76"/>
-          <path d="M240 153C290 154 330 115 378 115S462 86 516 83"/>
-          <path d="M240 153C290 155 330 120 378 120S462 93 516 90"/>
-          <path d="M240 153C290 155 330 125 378 125S462 101 516 98"/>
-          <path d="M240 153C290 156 330 131 378 130S462 108 516 106"/>
-          <path d="M240 153C290 158 330 142 378 142S462 126 516 125"/>
-          <path d="M240 153C290 159 330 148 378 147S462 135 516 135"/>
-          <path d="M240 153C290 159 330 155 378 154S462 145 516 145"/>
-          <path d="M240 153C290 160 330 162 378 161S462 156 516 156"/>
-          <path d="M240 153C290 161 330 167 378 167S462 166 516 167"/>
-          <path d="M240 153C290 162 330 174 378 173S462 177 516 179"/>
-          <path d="M240 153C290 163 330 182 378 181S462 188 516 190"/>
-          <path d="M240 153C290 164 330 189 378 188S462 200 516 204"/>
-          <path d="M240 153C290 164 330 195 378 195S462 212 516 216"/>
-          <path d="M240 153C290 165 330 203 378 202S462 224 516 228"/>
-          <path d="M240 153C290 166 330 210 378 209S462 236 516 241"/>
-        </g>
-        <path d="M240 153C290 157 330 137 378 136S462 117 516 116" stroke="#b64a23" stroke-width="3" stroke-linecap="round"/>
-        <g fill="#bf5027" stroke="#fbfaf6" stroke-width="2.5"><circle cx="378" cy="136" r="5.5"/><circle cx="516" cy="116" r="5.5"/></g>
-        <path d="M14 231 46 211 78 225 111 166 144 187 176 122 208 166 240 153" stroke="#1a3938" stroke-width="3" stroke-linejoin="round"/>
-        <g fill="#fbfaf6" stroke="#1a3938" stroke-width="2.4">
-          <circle cx="14" cy="231" r="4.5"/><circle cx="46" cy="211" r="4.5"/><circle cx="78" cy="225" r="4.5"/><circle cx="111" cy="166" r="4.5"/><circle cx="144" cy="187" r="4.5"/><circle cx="176" cy="122" r="4.5"/><circle cx="208" cy="166" r="4.5"/>
-        </g>
-        <circle cx="240" cy="153" fill="#b64a23" r="7.5" stroke="#fbfaf6" stroke-width="3"/>
-      </svg>
-      <figcaption><span class="en">Illustration of uncertainty in one- and two-year cash flow forecasts</span><span class="zh">未来一至两年经营现金流预测的不确定性示意图</span></figcaption>
-    </figure>
   </section>
-  <section id="research" aria-labelledby="heading">
-    <div class="section-title">
-      <h2 id="heading"><span class="en">Research</span><span class="zh">研究方向</span></h2>
+  <section class="wrap" id="research" aria-labelledby="directions">
+    <div class="sectionHead"><h2 id="directions"><span class="en">Research directions</span><span class="cn">研究方向</span></h2></div>
+    <div class="columns">
+      <article id="language-models">
+        <div class="label"><b>01</b><span class="en">Financial NLP</span><span class="cn">金融自然语言处理</span></div>
+        <h3><span class="en">Language models for fundamental analysis</span><span class="cn">大语言模型与企业基本面预测</span></h3>
+        <p class="en">I test whether management’s discussion of operations helps a language model predict next year’s operating cash flow beyond what the financial statements alone reveal.</p>
+        <p class="cn">在财务数字相同的条件下，我比较模型阅读经营说明前后的预测误差，检验管理层对业务的描述能否改善下一年的经营现金流预测。</p>
+        <figure class="diagram" aria-hidden="true">
+          <svg viewBox="0 0 510 180" fill="none">
+            <defs>
+              <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".72" fill="#b1c3e8"/></pattern>
+              <marker id="arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0L6 3 0 6" fill="#5b80d5"/></marker>
+            </defs>
+            <rect width="510" height="180" fill="url(#dots)" opacity=".45"/>
+            <g stroke="#6083d4" stroke-width="1.35" marker-end="url(#arrow)">
+              <path d="M92 75H111Q120 75 120 66V53Q120 44 129 44H150"/>
+              <path d="M92 94H111Q120 94 120 103V116Q120 125 129 125H150"/>
+              <path d="M331 44H344Q352 44 352 53V76Q352 84 361 84H385"/>
+              <path d="M331 125H344Q352 125 352 116V92Q352 84 361 84H385"/>
+            </g>
+            <g stroke="currentColor" stroke-linejoin="round">
+              <rect x="26" y="54" width="52" height="66" rx="3" fill="#d2e2fe"/>
+              <path d="M34 111V46H70L86 62V111Z" fill="white" stroke-width="1.5"/>
+              <path d="M70 46V62H86" fill="#d2e2fe"/>
+              <path d="M43 73H77M43 79H77M43 84H64" stroke-width="1.5"/>
+              <path d="M44 101V96M52 101V90M60 101V94M68 101V87M76 101V92" stroke-width="4"/>
+            </g>
+            <g transform="translate(156 23)">
+              <rect width="169" height="42" rx="6" stroke="#b0c5ed" fill="white"/>
+              <rect y="81" width="169" height="42" rx="6" stroke="#678ce3" fill="#dbe8ff"/>
+              <g class="en"><text x="84.5" y="26">Figures only</text><text x="84.5" y="107">Figures + narrative</text></g>
+              <g class="cn"><text x="84.5" y="26">仅财务数字</text><text x="84.5" y="107">财务数字 + 经营说明</text></g>
+            </g>
+            <g transform="translate(397 43)">
+              <rect width="83" height="75" rx="6" fill="white" stroke="#b0c5ed"/>
+              <path d="M12 14V62H72" stroke="#b0c5ed" stroke-width="1.3"/>
+              <path d="M13 51 27 43 39 46 54 32 69 17" stroke="#2455c8" stroke-width="2.6"/>
+              <path d="M13 51 27 43 39 46 54 41 69 33" stroke="#839ac6" stroke-width="2.6" stroke-dasharray="4 3"/>
+              <circle cx="69" cy="17" r="3.5" fill="#2455c8"/><circle cx="69" cy="33" r="3.5" fill="#839ac6"/>
+            </g>
+            <g class="en"><text x="58" y="142">Report</text><text x="439" y="142">Forecasts</text></g>
+            <g class="cn"><text x="58" y="142">年报</text><text x="439" y="142">预测对比</text></g>
+          </svg>
+        </figure>
+        <details>
+          <summary><span class="en">Study design</span><span class="cn">实验设计</span><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 6 5 5 5-5"/></svg></summary>
+          <p class="en"><strong>Text ablation.</strong> I give the model the same financial figures in three settings. It sees the figures alone, the figures with management’s discussion, or the figures with a general passage from the same report.</p>
+          <p class="cn"><strong>文本消融。</strong>同一模型在三组实验中使用相同的财务数字。第一组只看数字，第二组加读经营说明，第三组加读同一年报中的一般性段落。</p>
+          <p class="en"><strong>Benchmark.</strong> I compare each forecast with the simple prediction that operating cash flow will stay at this year’s level. The general passage helps separate the value of operating details from the effect of adding more text.</p>
+          <p class="cn"><strong>基准比较。</strong>我将三组实验的结果分别与直接沿用当年现金流的预测作比较。一般性段落这一组有助于区分经营信息的作用和单纯增加文字的影响。</p>
+        </details>
+      </article>
+      <article id="generalization">
+        <div class="label"><b>02</b><span class="en">Generalization &amp; uncertainty</span><span class="cn">泛化与不确定性</span></div>
+        <h3><span class="en">Compositional generalization in financial forecasting</span><span class="cn">经营机制的组合泛化与区间校准</span></h3>
+        <p class="en">A firm raises prices while customers take longer to pay. I study whether models that have seen each change separately can forecast their joint effect on profit and cash flow.</p>
+        <p class="cn">企业提价时，客户付款也变慢了。模型如果只分别见过这两种变化，能否预测它们同时发生时对营业利润和经营现金流的影响？</p>
+        <figure class="diagram" aria-hidden="true">
+          <svg viewBox="0 0 510 180" fill="none">
+            <defs>
+              <pattern id="dots2" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".72" fill="#93beb7"/></pattern>
+              <pattern id="hatched" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V6" stroke="#44958c" stroke-width="2"/></pattern>
+            </defs>
+            <rect width="510" height="180" fill="url(#dots2)" opacity=".47"/>
+            <g class="en"><text class="caption" x="207" y="28">Selling price</text><text x="163" y="55">Steady</text><text x="251" y="55">Higher</text><text x="75" y="88">On time</text><text x="75" y="135">Slower</text><text transform="translate(25 107) rotate(-90)" class="caption">Collection</text></g>
+            <g class="cn"><text class="caption" x="207" y="28">销售价格</text><text x="163" y="55">不变</text><text x="251" y="55">上涨</text><text x="75" y="88">如常</text><text x="75" y="135">放缓</text><text transform="translate(25 107) rotate(-90)" class="caption">回款速度</text></g>
+            <g fill="#d5ede8" stroke="#73b3ac">
+              <rect x="124" y="65" width="78" height="37" rx="5"/><rect x="212" y="65" width="78" height="37" rx="5"/>
+              <rect x="124" y="112" width="78" height="37" rx="5"/>
+              <rect x="212" y="112" width="78" height="37" rx="5" fill="url(#hatched)" stroke="#08766f" stroke-width="1.5" stroke-dasharray="4 3"/>
+            </g>
+            <g stroke="#08766f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m156 83 5 5 9-10m74 5 5 5 9-10m-102 52 5 5 9-10"/>
+            </g>
+            <g transform="translate(332 50)">
+              <rect width="18" height="18" rx="3" stroke="#73b3ac" fill="#d5ede8"/>
+              <rect y="55" width="18" height="18" rx="3" stroke="#08766f" stroke-dasharray="3 2" fill="url(#hatched)"/>
+              <g class="en"><text x="30" y="15" style="text-anchor:start">Training</text><text x="30" y="70" style="text-anchor:start">Held-out test</text></g>
+              <g class="cn"><text x="30" y="15" style="text-anchor:start">训练组合</text><text x="30" y="70" style="text-anchor:start">留出测试组合</text></g>
+            </g>
+          </svg>
+        </figure>
+        <details>
+          <summary><span class="en">Study design</span><span class="cn">实验设计</span><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 6 5 5 5-5"/></svg></summary>
+          <p class="en"><strong>Held-out combinations.</strong> I vary which combinations of operating conditions appear in training while keeping the training budget and coverage of individual factors fixed. I then evaluate new combinations and firms outside the training sample.</p>
+          <p class="cn"><strong>留出机制组合。</strong>在训练预算和单个经营因素的覆盖程度相同的条件下，我改变训练样本中包含的因素组合，再用训练中未出现的组合及企业检验预测能力。</p>
+          <p class="en"><strong>Interval calibration.</strong> I use conformal prediction to calibrate one- and two-year intervals for operating profit and cash flow, then measure coverage separately across financial reporting regimes.</p>
+          <p class="cn"><strong>区间校准。</strong>我用共形预测校准未来一年和两年的营业利润与经营现金流预测区间，分别检验不同财报披露制度下的实际覆盖率。</p>
+        </details>
+      </article>
     </div>
-    <div class="areas">
-      <article>
-        <div class="index small" aria-hidden="true">
-          <svg viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 3H15L19 7V23H2ZM14 3V8H19M6 9H11M6 13H15M6 17H12M23 10V23M27 6V23M31 13V23"/></svg>01
+  </section>
+  <section class="eval" id="evaluation" aria-labelledby="evaluation-title">
+    <div class="wrap">
+      <div class="sectionHead"><h2 id="evaluation-title"><span class="en">Forecast evaluation</span><span class="cn">预测评估方法</span></h2></div>
+      <dl>
+        <div class="metric">
+          <dt><span class="en">Forecast error</span><span class="cn">预测误差</span></dt>
+          <dd><p class="en">I scale absolute forecast errors by each firm’s total assets at the forecast date. This expresses errors in dollars per $100 of assets and makes firms of different sizes comparable.</p><p class="cn">我将绝对预测误差除以预测时点的总资产，再换算成每 100 美元资产对应的误差，便于比较不同规模的企业。</p></dd>
         </div>
-        <h3><span class="en">Language models for fundamental analysis</span><span class="zh">大语言模型与企业基本面预测</span></h3>
-        <p class="en">Does management’s description of the business help predict next year’s operating cash flow? I compare forecasts from large language models that read both the narrative and the financial statements with forecasts based on the numbers alone.</p>
-        <p class="zh">读完财务报表后，再读管理层对经营情况的说明，能否更准确地预测下一年的经营现金流？我让大语言模型分别读取财务数字和附有经营说明的同一组数字，比较两种预测的误差。</p>
-        <details>
-          <summary><span class="en">How I test this</span><span class="zh">实验设计</span></summary>
-          <p class="en">I keep the financial figures fixed and replace the operating discussion with a general passage from the same report. This helps isolate the value of the operating details. I also compare each forecast with a simple benchmark that carries this year’s cash flow forward.</p>
-          <p class="zh">我保持财务数字不变，把经营说明换成同一年报中的一般性段落，检验信息增量是否来自具体经营内容。我还用今年的现金流直接预测明年，作为衡量各组表现的简单基准。</p>
-        </details>
-      </article>
-      <article>
-        <div class="index small" aria-hidden="true">
-          <svg viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6 14 13 3 20M14 13 28 4M14 13H28M14 13 28 22"/><g fill="var(--paper)"><circle cx="3" cy="6" r="2.3"/><circle cx="3" cy="20" r="2.3"/><circle cx="14" cy="13" r="3"/><circle cx="28" cy="4" r="2.3"/><circle cx="28" cy="13" r="2.3"/><circle cx="28" cy="22" r="2.3"/></g></svg>02
+        <div class="metric">
+          <dt><span class="en">Value of firm-specific text</span><span class="cn">企业特有信息的价值</span></dt>
+          <dd><p class="en">I swap annual report passages between firms in the same industry while keeping each firm’s financial figures fixed. If forecasts remain equally accurate, the improvement may come from industry context shared by many firms.</p><p class="cn">我固定每家企业的财务数字，将年报段落替换为同行业其他公司的文字。如果预测精度基本不变，原先的改善可能来自行业共有的信息。</p></dd>
         </div>
-        <h3><span class="en">Compositional generalization in financial forecasting</span><span class="zh">经营机制的组合泛化与预测区间校准</span></h3>
-        <p class="en">A company can raise prices while its customers take longer to pay. Can a model that has seen each change separately predict their combined effect? I study how well forecasts of operating profit and cash flow hold up under unfamiliar combinations of business conditions.</p>
-        <p class="zh">一家企业可能在提价的同时，面临客户回款变慢的问题。如果模型只分别见过这两种变化，能否预测它们同时出现时的营业利润和经营现金流？我研究模型在这类新组合下的表现。</p>
-        <details>
-          <summary><span class="en">How I test this</span><span class="zh">实验设计</span></summary>
-          <p class="en">I hold out combinations of operating conditions and evaluate forecasts on firms outside the training sample. I use conformal prediction to calibrate one- and two-year forecast intervals, then check how often they contain actual outcomes across reporting regimes.</p>
-          <p class="zh">我在训练时留出特定的经营机制组合，并在未参与训练的企业上检验预测。我用共形预测校准未来一年和两年的预测区间，再比较不同财报披露制度下实际结果落入区间的比例。</p>
-        </details>
-      </article>
+        <div class="metric">
+          <dt><span class="en">Interval reliability</span><span class="cn">区间可靠性</span></dt>
+          <dd><p class="en">A 90% prediction interval should contain the realized outcome in about nine of every ten cases. I assess coverage alongside a weighted interval score that penalizes wide intervals and missed outcomes.</p><p class="cn">如果预测区间的目标覆盖率是 90%，长期来看，每十次预测应有约九次覆盖实际结果。我还使用加权区间评分，同时衡量区间宽度和实际值超出区间的幅度。</p></dd>
+        </div>
+      </dl>
     </div>
   </section>
 </main>
 <footer>
-  <span>© xinfeilan</span>
-  <a href="#top" class="top"><span class="en">Back to top</span><span class="zh">回到顶部</span><span aria-hidden="true">↑</span></a>
+  <div class="wrap">
+    <a href="#top" class="sign">xinfeilan</a>
+    <a href="mailto:lxfphd@hrbeu.edu.cn">lxfphd@hrbeu.edu.cn</a>
+    <a href="#top"><span class="en">Back to top</span><span class="cn">返回顶部</span> <span aria-hidden="true">↑</span></a>
+  </div>
 </footer>
-</div>
 <script>
-  const toggle = document.getElementById('switch')
-  if (document.documentElement.lang === 'zh-CN') {
-    toggle.href = '?lang=en'
-    toggle.hreflang = 'en'
+  const designs = Array.from(document.querySelectorAll('details'))
+  const articles = Array.from(document.querySelectorAll('article'))
+  const study = Number(params.get('study'))
+  if (study === 1 || study === 2) designs[study - 1].open = true
+  const langLink = document.querySelector('.language')
+  langLink.hreflang = chinese ? 'en' : 'zh-CN'
+  function updateLink() {
+    const target = new URL(location.href)
+    target.searchParams.set('lang', chinese ? 'en' : 'zh')
+    const open = designs.findIndex(el=>el.open)
+    if (open < 0) target.searchParams.delete('study')
+    else target.searchParams.set('study',open + 1)
+    langLink.href = target.href
   }
-  document.querySelectorAll('details').forEach((item, i) => {
-    if (new URLSearchParams(location.search).get('study') === String(i+1)) item.open = true
+  updateLink()
+  designs.forEach(el => el.addEventListener('toggle',updateLink))
+  window.addEventListener('hashchange',updateLink)
+  if (study===2 && location.hash==='#research' && matchMedia('(max-width:760px)').matches) {
+    window.addEventListener('load',()=>articles[1].scrollIntoView({behavior:'instant'}))
+  }
+  const copy=document.getElementById('copy')
+  const note=copy.querySelector('span')
+  let timeout
+  if (chinese) {
+    copy.title='复制邮箱地址'
+    copy.setAttribute('aria-label',copy.title)
+  }
+  copy.addEventListener('click', async () => {
+    const email=document.querySelector('.email a')
+    try {
+      await navigator.clipboard.writeText(email.textContent.trim())
+      note.textContent=chinese?'已复制':'Copied'
+    } catch {
+      const range=document.createRange()
+      range.selectNodeContents(email)
+      const selection=getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      note.textContent=chinese?'已选中邮箱':'Address selected'
+    }
+    clearTimeout(timeout)
+    timeout=setTimeout(()=>note.textContent='',2000)
   })
+  const links=Array.from(document.querySelectorAll('nav a[href^="#"]'))
+  const areas=links.map(a=>document.querySelector(a.hash))
+  function activeSection(){
+    let i=0
+    areas.forEach((el,n)=>{if (el.getBoundingClientRect().top<=120) i=n})
+    if (scrollY+innerHeight>=document.documentElement.scrollHeight-2 && scrollY>5) i=areas.length-1
+    links.forEach((a,n)=>{if(n===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})
+  }
+  addEventListener('scroll',activeSection,{passive:true})
+  addEventListener('resize',activeSection)
+  activeSection()
 </script>
 </body>
 </html>
